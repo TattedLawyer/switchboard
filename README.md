@@ -241,10 +241,34 @@ does next, and the answer is the same shape for a broker, a clinic, or a law
 firm: reach the person, ask the questions, write down the answers, send the
 document.
 
-**This part is not public.** It is built for a live client engagement, the loop is
-proven end to end on real calls, and the implementation is a commercial product
-rather than a portfolio piece. What follows is what it does and how it was
-proven.
+**This part is not public.** The voice caller and outreach engine are under
+commercial contracts with live clients, so the code stays private. Here is how it
+works.
+
+### How a call works
+
+1. **Dispatch.** When a call is due and approved, the system opens a private call
+   room, sends the voice agent into it with the call's details, then dials the
+   contact into the same room. A job with missing or unrecognized details is
+   refused before anyone is dialed.
+2. **Answer check.** Nothing is spoken until a person answers. Answering-machine
+   detection runs first.
+3. **The conversation.** The agent holds a natural, back-and-forth conversation,
+   and must cover a set of required questions within it. The questions are stored
+   per client as data, not written into the prompt, so each client can change them.
+4. **Every answer saved as it arrives.** Each answer is written to the database the
+   moment it is given, as an append-only record. A call that drops halfway still
+   keeps every answer up to that point.
+5. **Bounded failure.** Watchdogs release a stuck utterance and move on, or end the
+   call, if an answer never comes. The worst case is a short pause, never a silent
+   line.
+6. **Hang up, then the record.** The agent publishes its report and ends the call.
+   The recording is then transcribed in one batch pass, that transcript becomes the
+   authoritative account, and a summary goes to the client.
+
+The voice model runs over its own direct connection rather than through a vendor
+library, which removed a set of known upstream defects. Each remaining guard is
+documented in the private code.
 
 ### The engineering, in brief
 
@@ -315,7 +339,7 @@ The loop, per unit of work:
 5. **Cold, unframed review:** before every push, a *fresh* reviewer is given the
    repository and a commit range, **barred from this project's own briefs,
    reports and reviews**, and instructed to attack the claims rather than confirm
-   them. All of it is in the repo: `.superpowers/sdd/` carries **33 task briefs,
+   them. All of it is kept in the project's private development records: `.superpowers/sdd/` carries **33 task briefs,
    52 reports, 24 framed per-task reviews, 11 cold-review documents (10 distinct
    cold reviews plus one fix response), and 79 commit-range diff packages**,
    counted at commit `6a82842`.
@@ -352,8 +376,7 @@ the green local suite's word), and that a task's **headline deliverable was
 unreachable from every shipped operator surface** while the runbook claimed it
 was reported. Both were true.
 
-Fixes were researched before they were written, not after. Four research
-documents in `.superpowers/sdd/` (`close-fix-research.md`,
+Fixes were researched before they were written, not after. Four research documents in the private development records' `.superpowers/sdd/` (`close-fix-research.md`,
 `debt-burn-research.md`, `f2-wire-research.md`, `market-unification-research.md`)
 carry per-claim citations to primary sources actually opened (PostgreSQL,
 AWS, GitHub Actions, Stripe, HubSpot and Salesforce developer documentation,
